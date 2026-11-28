@@ -5,21 +5,32 @@ from pathlib import Path
 import subprocess
 import sys
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
-from PIL import Image
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def checked_output_dir(path: Path) -> Path:
+    """Refuse a fixture folder inside the checkout, where scrap would be left behind."""
+    out = path.expanduser().resolve()
+    if out == ROOT or ROOT in out.parents:
+        raise SystemExit(f"--output-dir must be outside the repository ({ROOT}); "
+                         "the demo's images and cube are scrap, not source")
+    return out
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=Path("examples/output"))
-    parser.add_argument("--figure", type=Path, default=Path("docs/lut_verification.png"))
+    parser.add_argument("--output-dir", type=Path, required=True,
+                        help="Dedicated folder outside the repository for the fixture pair and cube")
+    parser.add_argument("--figure", type=Path, default=ROOT / "docs" / "lut_verification.png")
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    out = args.output_dir.resolve()
+    out = checked_output_dir(args.output_dir)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from PIL import Image
     out.mkdir(parents=True, exist_ok=True)
+    root = ROOT
     # Every quantised RGB cell is observed. Ceil prevents 8-bit rounding from
     # assigning a nominal node to the preceding cell in the primary script.
     levels = np.ceil(np.linspace(0, 255, 33)).astype(np.uint8)

@@ -20,7 +20,10 @@ python examples/generate_demo.py --output-dir /path/outside/git/lut_demo
 
 The example invokes the actual primary script. It reads the resulting `.cube`,
 checks 35,937 finite nodes and RGB file order against a known adjustment, and
-plots the applied result in `docs/lut_verification.png`. It uses an 8-bit
+plots the applied result in `docs/lut_verification.png`.
+`--output-dir` is required and must be outside the repository; the script
+refuses a folder inside the checkout so no scrap is left there. Check this
+with `python3 -m unittest discover -s tests` (standard library only). It uses an 8-bit
 synthetic chart. Generated inputs and cube files remain outside Git.
 
 ## Boundary and limitations
